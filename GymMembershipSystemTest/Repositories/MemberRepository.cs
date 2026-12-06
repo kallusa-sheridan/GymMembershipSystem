@@ -1,5 +1,6 @@
 ﻿using GymMembershipSystemTest.Data;
 using GymMembershipSystemTest.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace GymMembershipSystemTest.Repositories
 {
@@ -12,36 +13,59 @@ namespace GymMembershipSystemTest.Repositories
             _context = context;
         }
 
-        public IEnumerable<Member> GetAllMembers()
+        public async Task<IEnumerable<Member>> GetAllMembersAsync()
         {
-            return _context.Members.ToList();
+            return await _context.Members.OrderBy(m => m.Name).ToListAsync();
         }
 
-        public Member? GetMemberById(int id)
+        public async Task<Member?> GetMemberByIdAsync(int id)
         {
-            return _context.Members.Find(id);
+            return await _context.Members.FindAsync(id);
         }
 
-        public void AddMember(Member member)
+        public async Task<Member?> GetMemberWithAppointmentsAsync(int id)
+        {
+            return await _context.Members
+                .Include(m => m.Appointments!)
+                    .ThenInclude(a => a.PersonalTrainer)
+                .Include(m => m.Appointments!)
+                    .ThenInclude(a => a.Location)
+                .FirstOrDefaultAsync(m => m.Id == id);
+        }
+
+        public async Task<Member> AddMemberAsync(Member member)
         {
             _context.Members.Add(member);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
+            return member;
         }
 
-        public void UpdateMember(Member member)
+        public async Task UpdateMemberAsync(Member member)
         {
             _context.Members.Update(member);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void DeleteMember(int id)
+        public async Task<bool> DeleteMemberAsync(int id)
         {
-            var member = _context.Members.Find(id);
-            if (member != null)
+            var member = await _context.Members.FindAsync(id);
+            if (member == null)
             {
-                _context.Members.Remove(member);
-                _context.SaveChanges();
+                return false;
             }
+            _context.Members.Remove(member);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> ExistsAsync(int id)
+        {
+            return await _context.Members.AnyAsync(m => m.Id == id);
+        }
+
+        public async Task<bool> HasAppointmentsAsync(int id)
+        {
+            return await _context.Appointments.AnyAsync(a => a.MemberId == id);
         }
     }
 }

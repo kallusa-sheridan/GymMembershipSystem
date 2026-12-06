@@ -1,5 +1,6 @@
 using GymMembershipSystemTest.Data;
 using GymMembershipSystemTest.Repositories;
+using GymMembershipSystemTest.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMembershipSystemTest
@@ -13,9 +14,20 @@ namespace GymMembershipSystemTest
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
-            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            // Data access layer (repositories)
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IPersonalTrainerRepository, PersonalTrainerRepository>();
+            builder.Services.AddScoped<ILocationRepository, LocationRepository>();
+            builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+
+            // Business logic layer (services)
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<IPersonalTrainerService, PersonalTrainerService>();
+            builder.Services.AddScoped<ILocationService, LocationService>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
             var app = builder.Build();
 

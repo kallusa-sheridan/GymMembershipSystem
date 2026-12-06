@@ -1,0 +1,68 @@
+@model GymMembershipSystemTest.Models.Appointment
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Appointment</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Member)
+        </dt>
+        <dd class = "col-sm-10">
+            <a asp-controller="Member" asp-action="Details" asp-route-id="@Model.MemberId">@Html.DisplayFor(model => model.Member!.Name)</a>
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.PersonalTrainer)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.PersonalTrainer!.Name)
+            (@Html.DisplayFor(model => model.PersonalTrainer!.SessionFee) per session)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Location)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Location!.DisplayName)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.AppointmentDate)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.AppointmentDate)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Status)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Status)
+        </dd>
+    </dl>
+</div>
+
+@if (Model.Status == AppointmentStatus.Scheduled)
+{
+    <div class="mb-3">
+        <form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <input type="submit" value="Mark Completed" class="btn btn-success" />
+        </form>
+        <form asp-action="NoShow" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <input type="submit" value="Mark No-Show" class="btn btn-warning" />
+        </form>
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <input type="submit" value="Cancel Appointment" class="btn btn-danger" />
+        </form>
+    </div>
+}
+
+<div>
+    @if (Model.Status == AppointmentStatus.Scheduled)
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.Id">Reschedule</a> @:|
+    }
+    <a asp-action="Index">Back to List</a>
+</div>

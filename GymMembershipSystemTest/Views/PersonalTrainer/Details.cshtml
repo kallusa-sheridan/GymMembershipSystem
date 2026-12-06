@@ -1,0 +1,67 @@
+@model GymMembershipSystemTest.Models.PersonalTrainer
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>PersonalTrainer</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.SessionFee)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.SessionFee)
+        </dd>
+    </dl>
+</div>
+
+@{
+    var upcoming = (Model.Appointments ?? new List<Appointment>())
+        .Where(a => a.Status == AppointmentStatus.Scheduled)
+        .OrderBy(a => a.AppointmentDate)
+        .ToList();
+}
+<h4>Upcoming Sessions</h4>
+@if (!upcoming.Any())
+{
+    <p>No scheduled sessions.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Member</th>
+                <th>Location</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in upcoming)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.AppointmentDate)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Member!.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Location!.DisplayName)</td>
+                    <td><a asp-controller="Appointment" asp-action="Details" asp-route-id="@item.Id">Details</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

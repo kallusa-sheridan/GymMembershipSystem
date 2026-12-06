@@ -16,28 +16,24 @@
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Name)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.MembershipType)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.MembershipType)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Fee)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.Fee)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.JoinDate)
         </dt>
         <dd class = "col-sm-10">
             @Html.DisplayFor(model => model.JoinDate)
         </dd>
-    </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Status)
         </dt>
@@ -46,7 +42,66 @@
         </dd>
     </dl>
 </div>
+
+<div class="mb-3">
+    @if (Model.Status == MemberStatus.Active)
+    {
+        <a asp-controller="Appointment" asp-action="Create" asp-route-memberId="@Model.Id" class="btn btn-primary">Book Appointment</a>
+        <form asp-action="Freeze" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <input type="submit" value="Freeze Membership" class="btn btn-warning" />
+        </form>
+    }
+    @if (Model.Status == MemberStatus.Frozen)
+    {
+        <form asp-action="Reactivate" asp-route-id="@Model.Id" method="post" class="d-inline">
+            <input type="submit" value="Reactivate Membership" class="btn btn-success" />
+        </form>
+    }
+    @if (Model.Status != MemberStatus.Cancelled)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline"
+              onsubmit="return confirm('Cancel this membership? All upcoming appointments will be cancelled.');">
+            <input type="submit" value="Cancel Membership" class="btn btn-danger" />
+        </form>
+    }
+</div>
+
+<h4>Appointment History</h4>
+@if (Model.Appointments == null || !Model.Appointments.Any())
+{
+    <p>No appointments yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Trainer</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Appointments.OrderByDescending(a => a.AppointmentDate))
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.AppointmentDate)</td>
+                    <td>@Html.DisplayFor(modelItem => item.PersonalTrainer!.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Location!.DisplayName)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Status)</td>
+                    <td><a asp-controller="Appointment" asp-action="Details" asp-route-id="@item.Id">Details</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    @if (Model.Status != MemberStatus.Cancelled)
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> @:|
+    }
     <a asp-action="Index">Back to List</a>
 </div>
