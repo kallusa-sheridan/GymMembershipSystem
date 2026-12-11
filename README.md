@@ -56,12 +56,28 @@ Other checks: you can't book in the past, only scheduled appointments can be cha
 
 ## Tests
 
-TODO
+Babar wrote the unit tests in GymMembershipSystem.UnitTests (MSTest + Moq). There are 39 tests. The repositories are mocked, so the tests don't need the database.
+ 
+- Services (27 tests)
+  - Booking (valid booking, inactive member, trainer/room/member double booking, booking in the past), rescheduling, marking Completed/No-Show/Cancelled, can't complete a future session, can't delete a finished appointment, fee set from membership type, freeze/reactivate/cancel membership, can't delete members/trainers/rooms with appointment history, no duplicate rooms
+- Controllers (12 tests)
+  - Index and Details return the right view, and Details with a bad id returns NotFound
+ 
+To run them: Test -> Run All Tests in Visual Studio.
 
 ## Reports
 
-TODO (they use the GymMembershipDB database)
+Daniel made 3 SSRS reports. They all use the GymMembershipDB database.
+ 
+- Trainer Revenue
+  - How much each trainer brought in from their appointments. Parameters: one or more trainers, start date, end date
+- Lost Revenue
+  - How much each trainer lost the gym from No-Shows and Cancelled appointments. Parameters: start date, end date
+- Member Sign-Ups
+  - How many members signed up each month and how much those new sign-ups made. Parameters: start date, end date
 
 ## Contributions
 
-TODO
+- Andres and Sam: workflows and business rules
+- Daniel: reports
+- Babar: automated testing
